@@ -1,0 +1,15 @@
+function[bodyPlan] = getBodyPlans(bpClass,bpOrder)
+
+switch bpClass
+    case 'custom'
+        attackLimbs = {'maxilla' ; 'mandibles'; 'pedipalps'; 'front leg'; ,...
+            'mid leg'; 'hind leg
+    case 'bipod'
+        attackLimbs = {'front leg';'mid leg'}
+    case 'hexapod'
+        attackLimbs = {'mandibles';'front leg';'stinger'};
+    case 'arachnid'
+        attackLimbs = {'mandibles';'pedipalps';'stinger');
+    case 'chilopod'
+end
+

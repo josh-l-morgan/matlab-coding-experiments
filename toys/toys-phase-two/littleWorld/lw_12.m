@@ -1,0 +1,418 @@
+%{
+world consists of fields and things (things are too complicated
+to be represented as fields). In general, every thing generates both an
+exclusion field and a ID field.
+
+% a type of thing is defined as a structure with a certain set of
+information associated with it
+%}
+clear all
+
+
+%% Variables
+waterLevel = .03;
+carbonDensity = 10;
+sunShine = 4;
+
+%%Moss Variables        Grass Variables
+mv.eat.e = .2;          gv.eat.e = .5;
+mv.eat.wet = .1;        gv.eat.wet = .5;
+mv.eat.mist = .1;        gv.eat.mist = 0;
+mv.eat.c = 1;           gv.eat.c = 1;
+mv.spread.e = .1;       gv.spread.e = .1;
+mv.spread.w = 1;        gv.spread.w = .1;
+mv.spread.c = 1;        gv.spread.c = 5;
+mv.cap.e = 10;          gv.cap.e = 10;
+mv.cap.w = 10;          gv.cap.w = 10;
+mv.cap.l = 5;           gv.cap.l = 10;
+mv.spread.sporeSuccess = .1;    gv.spread.sporeSuccess = .1;
+mv.surf = 1;            gv.surf = 1;
+mv.deathrate = .01;     gv.deathrate = .01;
+mv.spread.num = 1;      gv.spread.num = 5;
+
+%%Lichen Variables    Cattails
+lv.eat.e = .02;          cv.eat.e = 10;
+lv.eat.wet = 0;         cv.eat.wet = 10;
+lv.eat.mist = 1;        cv.eat.mist = 0;
+lv.eat.c = .1;          cv.eat.c = 10;
+lv.spread.e = 1;       cv.spread.e = .1;
+lv.spread.w = .1;        cv.spread.w = 1;
+lv.spread.c = 1;          cv.spread.c = 10;
+lv.cap.e = 10;          cv.cap.e = 10;
+lv.cap.w = 10;          cv.cap.w = 10;
+lv.cap.l = 2;           cv.cap.l = 15;
+lv.spread.sporeSuccess = .1;    cv.spread.sporeSuccess = .1;
+lv.surf = 1;            cv.surf = 2;
+lv.deathrate = .001;    cv.deathrate = .01;
+lv.spread.num = 1;      cv.spread.num = 1000;
+
+%%Tapr Variables
+tv.cap.food = 10; %taprs are full
+tv.spread.c = 10;
+tv.spread.e = 10;
+tv.move.turn = .1;
+tv.move.ecost = .1; %tapr energy to move to new pixel
+tv.cap.e = 200;
+
+
+%% Presets
+
+colormap gray(256)
+fsize = 300;
+field = zeros(fsize, fsize);
+
+%resources
+mist = field;
+wet = field;
+sun = field + sunShine;
+carbonfield = field+carbonDensity;
+space = field + 1;
+
+%plants
+mf.e = field;
+mf.w = field;
+gf = mf;
+cf = mf;
+lf = mf;
+seeds = field;
+allCarbon = sum(carbonfield(:));
+
+%display fields
+ifield = field;
+wfield = field;
+
+
+%% dirt
+dirt = zeros(fsize,fsize)+.5;
+ksize = [11 10 10  10 3];
+mid = [round(fsize/2-fsize/3) round(fsize/2+fsize/3)];
+for w = 1:length(ksize)
+    rdirt = rand(fsize,fsize);
+    wkern = gaus3d([50 50 1],ksize(w));
+    rdirt = fastCon(rdirt,wkern);
+    sampDirt = rdirt(mid(1):mid(2),mid(1):mid(2));
+    
+    rdirt = rdirt/std(sampDirt(:));
+    dirt = dirt+rdirt/length(ksize);
+    
+    %image(dirt*5),pause(.1)
+end
+dirt = max(dirt(:))-dirt;
+range = dirt(mid(1):mid(2),mid(1):mid(2));
+dirt = dirt/max(range(:));
+
+%% water
+sortDirt  = sort(dirt(:),'ascend');
+water = dirt;
+water = water <= sortDirt(round(length(sortDirt) * waterLevel));
+walls = dirt >= sortDirt(round(length(sortDirt) * .9));
+%image(water*1000)
+
+wet = 1 - dirt;
+wet(wet<0) = 0;
+wet(wet>1) = 1;
+%wet(water>0) = 1000;
+wkern = gaus3d([30 30 1],8);
+mist = fastCon(water, wkern)*10;
+mist = mist + .1;
+mist(mist<0) = 0;
+
+%% Surface
+surface = dirt;
+
+surface(walls>0) = 0;  %blocked
+surface(walls==0) = 1; %dirt
+surface(water>0) = 2; % water
+allDirt = find(surface ==1);
+
+
+mf.l = (rand(fsize,fsize)<.01) .* (surface == 1) ;
+gf.l = (rand(fsize,fsize)<.01) .* (surface == 1);
+lf.l = (rand(fsize,fsize)<.01) .* (surface == 1) ;
+cf.l = (rand(fsize,fsize)<.01) .* (surface == 2);
+
+apf.mf = mf;
+apf.gf = gf;
+apv.mv = mv;
+apv.gv = gv;
+apf.lf = lf;
+apf.cf = cf;
+apv.lv = lv;
+apv.cv = cv;
+
+%% Color
+dirtCol = [40 20 10];
+waterCol = [10 20 60];
+taprCol = [150 100 50];
+grassCol = [30 70 15 ]/apv.gv.cap.l;
+mossCol = [0 50 30]/apv.mv.cap.l;
+lichCol = [0 50 100]/apv.lv.cap.l;
+cattCol = [50 20 100]/apv.cv.cap.l;
+wormCol = [150 100 150];
+sunCol = [1.2 1.3 .5];
+
+
+dD = dirt+.3;
+color = cat(3,dD*dirtCol(1), dD*dirtCol(2),dD*dirtCol(3));
+
+for c = 1:3
+    temp = color(:,:,c);
+    temp(water) = temp(water) + waterCol(c);
+    temp(walls) = temp(walls)/dirtCol(c);
+    color(:,:,c) = temp;
+end
+
+%% make tapr
+
+[y x] = find(surface==1);
+types = {'worm','isop'};
+for m = 1:20
+    targ = fix(rand * length(y))+1;
+    tapr(m).x = y(targ);
+    tapr(m).y = x(targ);
+    tapr(m).lasttap = fix(rand*8)+1;
+    tapr(m).moss = 10;
+    tapr(m).type = pick(types);
+    tapr(m).carbon = tv.cap.food;
+    tapr(m).energy = 100;
+end
+
+ifield = zeros(fsize);
+
+
+
+%%
+tapy = [ -1 -1 -1  0  1  1  1  0];
+tapx = [ -1  0  1  1  1  0 -1 -1];
+timePass = 0;
+while 1
+    timePass = timePass+1;
+    shine = sin(timePass/240*(2*pi));
+    shine(shine<-.5) = -.5;
+    shine = shine + .5;
+    remShine(timePass) = shine
+    light = sun.*(1-wet)*shine;
+    
+    %carbonBalance = (sum(carbonfield(:))+sum(pf.l(:)))/allCarbon
+    %meanEnergy = mean([tapr.energy])
+    %meanWater = mean(pf.w(pf.l>0))
+    pause(.01)
+    
+    %% grow vegitation
+    plantFields = fieldnames(apf);
+    plantVariables = fieldnames(apv);
+    for p = 1:length(plantFields)
+        plant = plantFields{p};
+        pf = getfield(apf,plantFields{p});
+        pv = getfield(apv,plantVariables{p});
+        
+        %%get energy
+        pf.e = pf.e + pf.l .* light * pv.eat.e;
+        pf.e(pf.e > pv.cap.e) = pv.cap.e;
+        
+        %%get water
+        pf.w = pf.w + pf.l .* mist * pv.eat.mist  + pf.l .* wet *pv.eat.wet;
+        pf.w(pf.w> pv.cap.w) = pv.cap.w;
+        
+        %%who can grow?
+        cangrow = (pf.l>0)  & (pf.e > pv.spread.e) & (pf.w > pv.spread.w);
+        sumcangrow = sum(cangrow(:))
+        getCarbon = max(min(carbonfield,1),0) .* pv.eat.c .* pf.l ./ pv.cap.l;
+        
+        
+        %% if grow
+        grow = (pf.l < pv.cap.l) & cangrow;
+        grow = (grow .* (rand(fsize,fsize) < .5))>0;
+        
+        carbonfield(grow) = carbonfield(grow) - getCarbon(grow);
+        
+        pf.l(grow) = pf.l(grow) + getCarbon(grow);
+        pf.e(grow) = pf.e(grow) - pv.spread.e;
+        pf.w(grow) = pf.w(grow) - pv.spread.w;
+        
+        
+        %% if spread
+        spread = (pf.l>=pv.cap.l) & cangrow ;
+        if sum(spread(:))
+            if (strcmp(plant,'mf') | strcmp(plant,'lf'))
+                %% spread pf.l
+                
+                [mossy mossx] = find(spread);
+                usem = find(rand(length(mossy),1)< 1);
+                feely = zeros(length(tapy),length(usem));
+                feelx = feely;
+                for t = 1:length(tapy)
+                    feely(t,:) = round(tapy(t) + mossy(usem));
+                    feelx(t,:) = round(tapx(t) + mossx(usem));
+                end
+                tapi = sub2ind(size(dirt),feely,feelx);
+                tapsurf = surface(tapi);
+                ok = (tapsurf == 1) & space(tapi);
+                [sok sord] = sort(ok,'descend');
+                sumreal = sum(ok,1);
+                sumok = sumreal;
+                sumok(sumok<1) = 1;
+                pickOK = fix(rand(size(sumok)).*sumok)+1;
+                sordInd = sub2ind(size(sord),pickOK,1:size(sord,2));
+                dtarg = sord(sordInd);
+                targyx = sub2ind(size(feely),dtarg,1:size(feely,2));
+                targ = sub2ind(size(dirt),feely(targyx),feelx(targyx));
+                targ = targ(sumreal>0);
+
+                pf.l(targ) = pf.l(targ) + 1
+                sourceInd = sub2ind(size(field),mossy(usem),mossx(usem));
+                useInd = sourceInd(sumreal>0);
+                pf.l(useInd) =  pf.l(useInd) -1;
+                pf.e(useInd) =  pf.e(useInd) -pv.spread.e;
+                space(useInd) = 0;
+                
+                            
+                
+                %% switch to spore
+                repro = sourceInd(sumreal==0);
+                pf.e(repro) = pf.e(repro) - pv.spread.e ;
+                pf.l(repro) = pf.l(repro)-1;
+                
+                sporeID = pick(find(surface>0),length(repro)); %landing site
+                
+                landing = find((rand(length(repro),1) < pv.spread.sporeSuccess) & (space(sporeID)))
+                pf.l(sporeID(landing)) = pf.l(sporeID(landing)) + .5;
+                carbonfield(sporeID(landing)) = carbonfield(sporeID(landing)) + .5;
+                space(sporeID(landing)) = 0;
+                
+                carbonfield(sporeID(~landing)) = carbonfield(sporeID(~landing)) + 1;
+                
+                
+                
+                
+            elseif strcmp(plant,'gf') | strcmp(plant,'cf')  %%spread grass
+                
+                pf.l(spread) = 0;
+                seedIDs = pick(find(surface>0),pv.spread.num * sum(spread(:)));
+                seeds(seedIDs) = 1;
+                carbonfield(spread) = carbonfield(spread) + pf.l(spread) - (pf.l(spread)>0 * pv.spread.c);
+                cperSeed = pv.spread.c/pv.spread.num;
+                carbonfield = carbonfield + seeds .* ((~space + ~(surface == pv.surf))>0)*cperSeed; %dead seeds
+                pf.l = pf.l + seeds .* space .* (surface == pv.surf)*cperSeed;
+                seeds = seeds * 0;
+            end % if what kind of plant
+            end%if spread
+            
+            
+            % prune pf.l
+            [grassy grassx] = find(pf.l);
+            killm = rand(length(grassy),1)< pv.deathrate;
+            killind = sub2ind(size(pf.l),grassy(killm),grassx(killm));
+            reduction = min(1,pf.l(killind));
+            pf.l(killind) = pf.l(killind)-reduction;
+            carbonfield(killind) = carbonfield(killind) + reduction;
+            
+            
+%             setfield(apf,plantFields{p},pf);
+%             setfield(apv,plantVariables{p},pv);
+            %assignin('base',['apf.' plantFields{p}],pf)
+            eval(['apf.' plantFields{p} '= pf']);
+            eval(['apv.' plantVariables{p} '= pv']);
+            
+        end  %run all plants
+        space = (apf.mf.l <= 0) & (apf.gf.l <= 0);
+        
+        %% run tapr
+        if timePass > 200
+        ifield = ifield * .2;
+        
+        wfield = wfield * .9;
+        for m = 1: length(tapr)
+            if tapr(m).energy > 0
+                mossHere = apf.mf.l(tapr(m).y,tapr(m).x);
+                if (tapr(m).carbon > tv.spread.c) & (tapr(m).energy > tv.spread.e);
+                    tapr(m).energy = tapr(m).energy - tv.spread.e/3;
+                    tapr(m).energy = tapr(m).energy/2;
+                    newID = length(tapr)+1
+                    tapr(m).carbon = tapr(m).carbon/2;
+                    tapr(newID) = tapr(m);
+                    
+                elseif tapr(m).moss > tv.cap.food
+                    tapr(m).moss = tapr(m).moss- tv.cap.food;
+                    carbonfield(tapr(m).y,tapr(m).x) = ...
+                        carbonfield(tapr(m).y,tapr(m).x) +tv.cap.food/2;
+                    tapr(m).carbon = tapr(m).carbon + tv.cap.food/2;
+                elseif mossHere>0 %eat
+                    eat = min(mossHere,1);
+                    eatEnergy = eat/mossHere * apf.mf.e(tapr(m).y,tapr(m).x);
+                    tapr(m).energy =min(tv.cap.e, tapr(m).energy + eatEnergy * .1);
+                    apf.mf.e(tapr(m).y,tapr(m).x) =  apf.mf.e(tapr(m).y,tapr(m).x) - eatEnergy;
+                    apf.mf.l(tapr(m).y,tapr(m).x) = mossHere - eat;
+                    tapr(m).moss = tapr(m).moss + eat;
+                else
+                    feely = round(tapy + tapr(m).y);
+                    feelx = round(tapx + tapr(m).x);
+                    tapi = sub2ind(size(dirt),feely,feelx);
+                    tapsurf = surface(tapi);
+                    ok = find(tapsurf == 1);
+                    
+                    if length(ok)>0
+                        tapmoss = apf.mf.l(tapi)+rand(1,length(tapi));
+                        maxMoss = max(tapmoss);
+                        if maxMoss<1
+                            mtarg = tapr(m).lasttap;
+                            if ~ismember(ok,mtarg)
+                                mtarg = ok(fix(rand*length(ok))+1);
+                            end
+                        else %found apf.mf.l
+                            mtarg = find(tapmoss == maxMoss,1);
+                        end %apf.mf.l or not
+                        tapr(m).y = feely(mtarg);
+                        tapr(m).x = feelx(mtarg);
+                        tapr(m).lasttap = mtarg;
+                        tapr(m).energy = tapr(m).energy - tv.move.ecost;
+                    end %% if there is a place to move
+                    
+                    
+                end % if eating or not
+                
+                %% paint fields
+                if strcmp(tapr(m).type,'worm')
+                    wfield(tapr(m).y,tapr(m).x) = 1;
+                elseif strcmp(tapr(m).type,'isop')
+                    ifield(tapr(m).y,tapr(m).x) = 1;
+                end
+                
+                if rand < tv.move.turn
+                    tapr(m).lasttap = mod(tapr(m).lasttap + round(rand)*2-2,8)+1 ;
+                end
+            else %if it has no energy
+                carbonfield(tapr(m).y,tapr(m).x) =  carbonfield(tapr(m).y,tapr(m).x) + ...
+                    tapr(m).carbon + tapr(m).moss;
+                tapr(m).carbon  = 0;
+                tapr(m).moss = 0;
+                
+            end
+        end % run all taprods
+        end % wait for timePass before running taprs
+        
+        
+        %% display
+        showcolor = uint8(color);
+        for c = 1:3
+            tempcol = color(:,:,c);
+            tempcol = tempcol + apf.mf.l * mossCol(c);
+            tempcol = tempcol + apf.gf.l * grassCol(c);
+            tempcol = tempcol + apf.lf.l * lichCol(c);
+            tempcol = tempcol + apf.cf.l * cattCol(c);
+            tempcol = tempcol*.3 + tempcol*.7 .* light/sunShine*sunCol(c);
+            tempcol(wfield>.5) = wfield(wfield>.5) * wormCol(c);
+            tempcol(ifield>.01) = ifield(ifield>.01) * taprCol(c);
+            
+            showcolor(:,:,c) = tempcol;
+        end
+        image(uint8(showcolor(15:end-15,15:end-15,:)))
+        %image(apf.mf.l * 1000)
+        pause(.1)
+        
+        
+        
+    end
+    
+    
+    

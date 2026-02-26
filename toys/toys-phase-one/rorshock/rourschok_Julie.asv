@@ -1,0 +1,48 @@
+%%joshm's Rorschach morph.
+%%with help from adam and julie. 
+
+%%define variables
+fsize = 100;
+filtSizeS = fsize * .2; % Define filter size
+changeNum = 100;  % how many changes between displaying.
+
+colormap  gray(256)
+filterWith = fspecial('disk',filtSizeS);
+
+%%Weight the center
+dome = fspecial('gaussian',fsize*2,fsize *1.5);
+dome = dome/max(dome(:));
+dome = dome - mean(dome(:));
+image(dome*200/max(dome(:)))
+
+%%Set up matricies
+ffield = zeros(fsize * 2, fsize * 2);
+sfield = ffield;
+collectFields = zeros(fsize * 2, fsize * 2, changeNum);
+
+while 1
+    tic
+    for i = 1:changeNum  %Create images
+        
+    rfield = rand(2 * fsize, fsize)-.5;
+    rfield = [rfield fliplr(rfield)];
+    rfield = imfilter(rfield,filterWith,'same');
+    ffield = ffield * .99 + rfield  ;
+
+    sfield = sfield * .9;
+    sfield =  sfield + ((ffield + dome/3) >.05);
+    collectFields(:,:,i) = sfield;
+    end
+    processTime = toc
+    for i = 1:changeNum %display images
+        sfield = collectFields(:,:,i);
+        image(255 - (sfield * 255/max(sfield(:)))),pause(.1)
+    end
+end
+
+
+
+
+
+
+

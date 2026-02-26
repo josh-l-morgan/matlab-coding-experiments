@@ -1,0 +1,59 @@
+xmax=300;
+ymax=300;
+bsize=xmax/200;
+dis=zeros(xmax,ymax);
+sdis=0
+
+x=rand*xmax;
+y=rand*ymax;
+xv=(rand*3)+1;
+yv=(rand*3)+1;
+
+bumper=zeros(xmax,ymax);
+for xx=1:2
+    for yy=ymax-2:ymax
+        bumper(xx,yy)=55;
+    end
+end
+while 1==1
+    yv=yv+0.1;
+    x=x+xv;
+    y=y+yv;
+    %bounce borders
+    if x>xmax
+        x=x-xv;
+        xv=(0-abs(xv))*0.9;
+    end
+    if y>ymax
+        y=y-yv;
+        yv=(0-abs(yv))*0.9;
+    end
+    if x<1
+        x=x-xv;
+        xv=abs(xv)*0.9;
+    end
+    if y<1
+        y=y-yv;
+        yv=abs(yv)*0.9;
+    end
+    %bang
+    if x<6 & y >ymax-6
+        xv=(rand*3)+1;
+        yv=0-((rand*7)+1);
+    end
+    if x>xmax-6 & y >ymax-6
+        xv=0-((rand)*3)+1;
+        yv=0-((rand)*7)+1;
+    end
+
+    sdis=dis(round(x),round(y));
+    dis(round(x),round(y))=200;
+    colormap hsv
+    image(dis.')
+    pause(.01)
+    dis(round(x),round(y))=sdis+10;
+
+end
+
+    
+    

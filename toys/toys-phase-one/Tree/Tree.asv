@@ -1,0 +1,24 @@
+
+
+%Branch
+% 1=yorigin,2=x-origin,3=y-tip,4=x-tip,5=angle,
+%6=growthrate, 7=diameter
+
+
+
+
+%User variables
+fsize=100; %field size
+
+%Define start branch
+branch=zeros(1,9);
+branch(
+branch(1,8)=1;
+branch(1,9)=3;
+bnum=1;
+
+field=zeros(fsize);
+for b=1:bnum
+    
+    
+end %bnum

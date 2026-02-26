@@ -1,0 +1,11 @@
+function(seen) = see2seen(ind,fsize);
+
+[y x z] = ind2sub(fsize,ind);
+   see(:,1) = look(:,1) + y;
+   see(:,2) = look(:,2) + x;
+   see(:,3) = look(:,3) + z;
+   bad = see<1;
+   bad(:,1) = bad(:,1) | see(:,1)>fsize(1);
+   bad(:,2) = bad(:,2) | see(:,2)>fsize(2);
+   bad(:,3) = bad(:,3) | see(:,3)>fsize(3);
+   seen = see((sum(bad,2)==0),:);

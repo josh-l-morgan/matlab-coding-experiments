@@ -1,0 +1,6 @@
+function[sampled]=resample(image,sample)
+
+[y,x]=size(image);
+for 1:sample:y
+    for 1:sample:x;
+sampled=x+y;

@@ -1,0 +1,37 @@
+'start'
+colormap(gray(255))
+%noisy=imread('noisy.jpg');
+noisy=imread('noisy.jpg');
+g0=int16(noisy(:,:,1));
+
+g1=resample(g0,3);
+L1=g0-g1;
+L1=filter(g0,g1,L1,20);
+f0=g1+L1;  
+
+subplot(2,2,1),image(g0)
+subplot(2,2,2),image(g1)
+subplot(2,2,3),image(L1+100)
+subplot(2,2,4),image(f0)
+
+
+g1=uint8(g1);
+imwrite(g1,'noisym.tif','tif')
+f0=uint8(f0);
+imwrite(f0,'noisyf.tif','tif')
+
+
+%% make bars
+width=10;
+[a,b]=size(f0)
+for x=1:width:b
+for y=1:a
+    weight=sum(y,x
+    fbar(y,x:x+width-1)=f0(y,x);
+end
+end
+subplot(1,2,1),image(f0)
+subplot(1,2,2),image(fbar)
+
+
+'stop'

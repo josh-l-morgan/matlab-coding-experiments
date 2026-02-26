@@ -1,0 +1,411 @@
+
+clear all
+
+%% Variables
+fsize = [50 50 3];
+typeNum = [ 5 5 5];
+
+punishHomoBump = .111; % amount from 1 (max) subtracted from growth
+
+%% Questions
+%{
+1) should stable potential synapse spontaneously convert to nacent
+synapses? A) only Rarely
+%}
+%% Definitions
+%{
+Potential synapse - two voxel mutual identifyer that allows for synapse
+where appropriate cell types are touching
+
+Nacent Synapse - site of communication between cells. Nacent synapse will
+prevent process retraction, but is more susceptable to elimination and will
+have a hard time driving cell to threshold?
+
+%}
+%% Behaviors
+%{
+Retraction - Tip retracts when trapped or when bumps self type too many
+times. Retraction is blocked by branch points and synapses. 
+
+Extension - Each cell gets fixed number of growth points at any given time.
+Growth is a random walk that is blocked by proximity to self type. 
+
+Synapse formation - 
+%}
+
+%% Notes
+%{
+ To create sepearate axons and dendrites, create seprate cell types 
+and then keep list of fused arbors to be referenced during activity.
+and during the initial positioning of cell locked starts. 
+
+For cell types that can make reciprical synspses, direction definition 
+should be defined at nascent?
+%}
+
+%% Fields
+iField = zeros(fsize); %field of cell indexes
+gField = iField; %field of growth cones
+lField = iField; %field of locked voxels
+rField = iField; %retraction field
+pField = double(iField); %field of potential synapses -voxels with partners ids listed
+nField = iField; %nacent synapses
+sField = iField; % synapses (define pre post)
+wField = double(iField); %define synaptic weights
+R = iField;
+G = iField;
+B = iField;
+
+colormap gray(256)
+
+%% Cell type characteristics
+prePost = [1 2; 1 3; 3 2];
+prePostSign = [1 ; 1; -1];
+sponFire = [.3 0 0];
+typeThresh = [10 10 10];
+overShoot = -1;
+
+startTypePos={[1 1], [1 fsize(1)], [ 1 fsize(1)]};
+
+%types recognized for potential synapse
+type(1).con = [2 3];
+type(2).con = [1 3];
+type(3).con = [1 2];
+
+type(1).color = [0 1 0];
+type(2).color = [0 0 1];
+type(3).color = [1 0 0];
+
+
+
+%% generate cell properties.
+cellNum = 0;
+
+conBack = zeros(sum(typeNum),sum(typeNum));
+for t = 1:length(typeNum)
+    for c = 1:typeNum(t)
+        cellNum = cellNum+1;
+        typeList(cellNum) = t;
+        cell(cellNum).type = t;
+        cell(cellNum).color = type(t).color * .6 + rand(1,3)*.4;
+        cell(cellNum).maxGrow = 5;
+        maxGrowList(cellNum) = cell(cellNum).maxGrow ;
+        conBack(cellNum,:) = conBack(cellNum,:) + mod(t,2);
+        conBack(:,cellNum) = conBack(:,cellNum) + mod(t+1,2);
+        cell(cellNum).sponFire = sponFire(t);
+        cellSpon(cellNum) = sponFire(t);
+        cellThresh(cellNum) = typeThresh(t);
+    end
+end
+lookupType = cat(2,0,typeList);
+conBack = conBack==1;
+image(conBack*100)
+cellMem = zeros(1,cellNum);
+
+fireHist = zeros(cellNum,100);
+
+%% generate cell positions
+
+for c = 1:length(cell)
+    t = cell(c).type;
+    yRange = startTypePos{t};
+    pos = rand(1,3) .* [(yRange(2)-yRange(1)) fsize(2) fsize(3)];
+    pos = fix(pos) + [yRange(1) 1 1];
+    iField(pos(1),pos(2),pos(3)) = c;
+    gField = iField; %growth field
+end
+lField = iField;  % lock cell positions
+
+r = 0; %count reps
+while 1
+    r = r+1;
+    %% find types
+    tField = lookupType(iField+1);
+    
+    %% add to grow field
+    growIDs = iField(gField>0);
+    hGrowIDs = hist(growIDs,[1:cellNum]-.5);
+    shouldGrowMore = maxGrowList - hGrowIDs;
+    makeGrow = find(shouldGrowMore);
+    for g = 1:length(makeGrow);
+        gInd = find(iField == makeGrow(g));
+        if ~isempty(gInd)
+            gField(gInd(fix(rand * length(gInd))+1)) = 1;
+        end
+    end
+    
+    
+    %% Spontaneously convert potential synapses to nacent synapses
+    newNacent = find((rand(fsize).* double(pField>0)) > .9999);
+    nField(newNacent) =  1;
+    nField(pField(newNacent)) = 1;
+    
+    %% Spontaneously eliminate nacent synapses
+    noNacent = find((rand(fsize).* double(nField>0)) > .9999);
+    nField(noNacent) =  0;
+    nField(pField(noNacent)) = 0;
+    
+    %% Grow
+    growList = find(gField>0);
+    [a reorder] = sort(rand(length(growList),1));
+    growList = growList(reorder);
+    
+     if sum((gField(growList)<=0))
+        pause
+     end
+    trackG = growList*0;
+    for g = 1:length(growList)
+        seen = see6(growList(g),fsize);
+        openVox = seen(iField(seen)==0);
+        
+        if ~isempty(openVox)
+            picked = openVox(fix(rand*length(openVox))+1); %potential new position
+            id = iField(growList(g));
+            selfType = cell(id).type;
+            
+            %%Check new possition (filipodial exploration)
+            check = see6(picked,fsize);
+            foundType= tField(check);
+            homo = sum(foundType == selfType);
+            
+            %% move
+            if homo==1
+                %execute move
+                iField(picked) = id;
+                tField(picked) = selfType;
+                gField(picked) = 1;
+                gField(growList(g)) = 0;
+                
+                
+                %%for synapse
+                partnerType = type(selfType).con;
+                couldConnect = foundType*0;
+                for pT = 1:length(partnerType)
+                    couldConnect = couldConnect + (foundType == partnerType(pT));
+                end
+                if sum(couldConnect)
+                    conList = find(couldConnect>0);
+                    conTarg = conList(fix(rand*length(conList))+1);
+                    conInd = check(conTarg); %retreive position of connection
+                    if ~pField(conInd)
+                        
+                        %%Make potential synapse
+                        pField(conInd) = picked;
+                        pField(picked) = conInd;
+                        
+                    end
+                    
+                end
+                
+                
+            else
+                newGrowVal = gField(growList(g))-(punishHomoBump * 2 * rand);
+               gField(growList(g)) = newGrowVal; %self bump reduces growth
+                
+            end
+        else % if no open position
+          gField(growList(g)) = gField(growList(g))-(punishHomoBump * 2 * rand); % eleimate trapped growth cone. 
+        end
+    end
+    
+    
+    %% RETRACT
+    lowG = find(gField<0);
+    if ~isempty(lowG)
+        %pause
+    end
+    gField(lowG) = 0;
+    rField(lowG) = 1;
+    
+    %%Retract
+    retList = find(rField>0);
+    [a reorder] = sort(rand(length(retList),1));
+    retList = retList(reorder);
+    %retList = [];
+    
+    for g = 1:length(retList)
+        clearVox = retList(g);
+        id = iField(clearVox);
+        seen = see6(clearVox,fsize);
+        selfVox = seen(iField(seen)==id);
+        rField(clearVox) = 0; %clear retraction field
+        gField(clearVox) = 0; %clear grow field
+
+        if length(selfVox) == 1 %if you are a terminal (only see one vox)
+            if abs(sField(clearVox))<1 %if there is no synapse
+                if ~lField(selfVox) % if voxel is not locked
+
+                    iField(clearVox) = 0; %clear id field
+                    tField(clearVox) = 0; %clear type field
+                    rField(selfVox) = 1; % new position of retraction bulb
+                    
+                    if pField(clearVox)>0; % if site has potential synapse
+                        conTo = pField(clearVox); % get the connected
+                        nField(clearVox) = 0; %delete other half of nacent synapse
+                        nField(conTo) = 0; % delete potential synapse
+                        
+                        pField(clearVox) = 0; %delete other half of nacent synapse
+                        pField(conTo) = 0; % delete potential synapse
+                        
+                        sField(clearVox) = 0;
+                        sField(conTo) = 0;
+                    end % if there is a potential synapse to deal with
+                    
+                end % if vox is locked
+            end % if there is a synapse
+        end % if clearVox is a terminal
+    end %loop all retractions
+    
+    
+    %% FORM SYNAPSE
+    for c = 1:cellNum  %scale nacent values to reflet fraction for cell
+        cellNacent = find( (nField>0) & (iField == c));
+        nField(cellNacent) = 1/length(cellNacent);
+    end
+    
+    favList = [];
+    for c = 1:cellNum  %scale nacent values to reflet fraction for cell
+        cellNacent = find( (nField>0) & (iField == c)); %find all nacent
+        
+        conTo = pField(cellNacent); %find nacent partners
+        frac = nField(conTo); %find nacent partner values
+        fav = find(frac == max(frac),1);
+        favList = cat(1,favList,cellNacent(fav),conTo(fav));
+        
+    end
+    
+    %%Find doubles
+    sortFav = sort(favList);
+    makeSyn = sortFav(sortFav(1:end-1)-sortFav(2:end)==0);
+    
+     sField(makeSyn) = sField(makeSyn)+.01; %add to synapses
+     nField(sField>=1) = 0; % once synapses is functional (>=1), eliminate nacent. 
+    
+     %%Assign direction to new synapses
+     newSyn = makeSyn(find(abs(sField(makeSyn))>=1)); % Get new synapses
+     
+     if ~isempty(newSyn)  %Define pre and post
+         for nS = 1:length(newSyn)
+            selfSyn = newSyn(nS);
+            conTo = pField(selfSyn);
+            synTypeID = sum((prePost==tField(selfSyn)) | (prePost == tField(conTo)),2)==2;
+            prePostType = prePost(synTypeID,:);
+            synSign = prePostSign(synTypeID);
+            if find(prePostType==tField(selfSyn)) == 2 % synapse is on post synaptic cell make negative
+                sField(selfSyn) = -1;
+                wField(selfSyn) = synSign; %assign weight reflecting sign if post synaptic. 
+            else
+                wField(selfSyn) = 1; %assign positive weight if presynaptic
+            end
+         end
+     end
+     
+     
+     %% GET CONNECTIVITY GRAPH
+     %%get graph
+     conGraph = zeros(cellNum,cellNum);
+     wGraph = conGraph;
+     
+     prePos = find(sField>=1);
+     if ~isempty(prePos)
+         preSyn = iField(prePos);
+         postPos=(pField(prePos));
+         postSyn = iField(postPos);
+         for c = 1:cellNum
+             conGraph(c,:) = hist(postSyn(preSyn==c),[1:cellNum]-.5);
+         end
+         
+         preW = wField(prePos);
+         postW = wField(postPos);
+         W =preW .* postW;
+         
+         for w = 1:length(W)
+             wGraph(preSyn(w),postSyn(w)) = wGraph(preSyn(w),postSyn(w)) + W(w);
+         end
+     end
+     
+     %% RUN ACTIVITY.
+     driveType = 2;
+     
+     if driveType == 1
+         drive = rand(1,cellNum)*3;
+         drive(typeNum(1)+1:end) = 0; %Drive cells.
+         
+     elseif driveType == 2
+         drive = zeros(1,cellNum);
+         driveCells = 1:typeNum(1);
+         centerDrive = mod(r/10,length(driveCells)*2)-length(driveCells)/2;
+         cellDrive = 2-abs(centerDrive-driveCells);
+         cellDrive = cellDrive .* rand(1,length(cellDrive));
+         drive(driveCells(cellDrive > 0.5)) = 10;
+         cellMem = cellMem+drive;
+     end
+     
+     
+     
+     
+     
+     
+     fire = cellMem>cellThresh;  %% Fire cells
+     cellMem(fire>0) = overShoot; % Hyperpolarize for overshoot. 
+     %fire = (drive.* cellSpon) > rand(1,cellNum); %
+     fireGraph = repmat(fire',[1 cellNum]);
+     depGraph = fireGraph.* wGraph;
+     changeDep = sum(depGraph,1);
+     cellMem = cellMem + changeDep;
+     cellMem = cellMem*.9; % drop off potential
+     
+     fireHist = cat(2,fireHist(:,2:end),fire');
+     
+     
+    %% paint result
+    colorList = cat(1,[0 0 0],cell.color)*256; % get colors
+    R(:) = colorList(iField+1,1);
+    G(:) = colorList(iField+1,2);
+    B(:) = colorList(iField+1,3);
+    C = cat(3,sum(R,3),sum(G,3),sum(B,3))*.5;
+    
+%     gFsum = repmat(sum(gField,3),[1 1 3]).* repmat(rand(fsize(1),fsize(2)),[1 1 3]);
+%     C(gFsum>0) = C(gFsum>0) + gFsum(gFsum>0)*200;
+    
+    
+    C2 = C*0;
+    C2(:,:,3) = (sum(pField>0,3)-sum(sField>0,3))*100;
+    C2(:,:,2) = sum(sField>0,3)*100 +  sum(sField<0,3)* 200; %label presynaptic side
+    
+    C2(:,:,1) = sum(nField,3)*300 + (double(sum(nField,3)>0) * 70)-sum(sField>0,3)*100; %show nacent synapses
+    deSat = repmat(sum(iField,3),[1 1 3]);
+    subplot(2,2,1)
+    image(uint8(C ))
+    subplot(2,2,2)
+    image(uint8(C2))
+    
+    subplot(2,2,3)
+    C3 = zeros(cellNum,cellNum,3);
+    C3(:,:,3) = conBack*30;
+    C3(:,:,2) = wGraph*256/max(wGraph(:));
+    C3(:,:,1) = (-wGraph)*-256/min(wGraph(:));
+    image(uint8(C3));
+    
+    subplot(2,16,25)
+    image(cellMem'*10+100)
+    subplot(2,16,26:32)
+    image(fireHist*100);
+    pause(.01)
+end
+
+%% show resulting cells
+for i = 1:cellNum
+    for z = 1:fsize(3);
+        image((iField(:,:,z) == i)*1000),pause
+    end
+end
+%%
+for i = 1:cellNum
+    image(sum(iField == i,3)*50),pause
+end
+
+disp('simulation finished')
+
+
+

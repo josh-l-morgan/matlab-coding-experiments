@@ -1,0 +1,43 @@
+
+
+aBin = 0:.01:pi;
+aL = length(aBin);
+exNum = 1000;
+
+exRF = zeros(exNum,aL);
+
+for i = 1:exNum
+    ori = rand * pi;
+    oriB = ori * aL/pi;
+    tune = .1 * aL/pi;
+    
+    rf = zeros(1,aL);
+    for s = 1: 1000
+       rPos = fix(mod(randn * tune + oriB,aL))+1;
+       rf(rPos) = rf(rPos) + 1; 
+    end
+    %bar(rf),pause(.1)    
+    exRF(i,:) = rf;   
+    
+end
+colormap gray(256)
+image(exRF * 255/max(exRF(:)))
+
+%% inhib
+
+conV = [3 10 100]; %convergences
+typeNum = length(conV); 
+inhNum = 10;
+inhRF = zeros(typeNum,inhNum,aL);
+
+for t = 1:typeNum
+   for  i = 1: inhNum
+       samp = fix(rand(1,conV(t)) * exNum) + 1;
+       inhRF(t,i,:) = sum(exRF(samp,:),1);
+   end
+end
+
+%% display
+
+a
+

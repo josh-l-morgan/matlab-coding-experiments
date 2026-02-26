@@ -1,0 +1,48 @@
+function[space]=Display(field,TankPos,TankAngle,TankHealth,Turn)
+
+%% LandScape
+space=field*0;
+space(field==1)=0;
+space(field==0)=10;
+
+%% Draw Tanks
+
+Tank = [    0 0 0 0 1 0 0 0 0 0 ;
+            0 0 0 1 1 1 1 0 0 0 ;
+            0 0 0 1 1 1 1 0 0 0 ;
+            1 1 1 1 1 1 1 1 1 1 ;
+            1 1 1 1 1 1 1 1 1 1 ;
+            0 1 1 1 1 1 1 1 1 0 ; ];
+
+Wreckage=[  0 0 0 0 0 0 0 0 0 0 ;
+            0 0 0 0 0 0 0 0 0 0 ;
+            0 0 0 0 0 0 0 0 0 0 ;
+            0 0 0 0 0 0 0 0 0 0 ;
+            0 0 1 0 0 1 0 0 0 0 ;
+            0 1 1 1 1 1 0 1 1 0 ; ];
+
+for i = 1: size(TankPos,1)
+    if TankHealth(i)<=0, DTank=Wreckage;else DTank=Tank; end
+    [y,x]=find(flipud(DTank));% vectorize
+    y=round(y+TankPos(i,1)-size(DTank,1)/2); % move to position
+    x=round(x+TankPos(i,2)-size(DTank,2)/2);
+    yx=[y x]; % concatinate
+    yx=yx(yx(:,1)>0,:); % exclude off map
+    yx=yx(yx(:,2)>0,:);
+    yx=yx(yx(:,1) <= size(field,1),:); % exclude off map
+    yx=yx(yx(:,2) <= size(field,2),:);
+    for t=1:size(yx,1) %stupid
+        if i==Turn
+            space(yx(t,1),yx(t,2))=200;
+        else
+            space(yx(t,1),yx(t,2))=i+11;
+        end
+    end
+    %%Draw Barrel
+    for b=1:10
+        by=cos(TankAngle(i))*b;
+        bx=sin(TankAngle(i))*b;
+        if i==Turn, col=200;else, col=i+11
+    end %run barrel
+end
+

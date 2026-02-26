@@ -1,0 +1,17 @@
+colormap gray
+
+fsize=100;
+field=zeros(fsize,fsize,fsize);
+
+diam=10
+pos=[50,50,50];
+
+for y =1:fsize, for x=1:fsize, for z=1:fsize
+            if sqrt((y-pos(1)^2+x^2+z^2)<diam
+                field(y,x,z)=100;
+            end
+end,end,end %end yxz
+
+mfield=max(field);
+mfield=shiftdim(mfield,1);
+image(mfield);

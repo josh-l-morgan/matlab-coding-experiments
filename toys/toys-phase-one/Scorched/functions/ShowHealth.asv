@@ -1,0 +1,11 @@
+function[]=ShowHealth(TankHealth)
+
+startB=70;
+HealthBar = uicontrol('Style','text','String','Tank Health',...
+            'Position',[startB,75,800,20]);
+for i=1:size(TankHealth,1)
+    HealthDisplay = uicontrol('Style','text',...
+        'String',[i ' = ' TankHealth(i),...
+        'Position',[startB+100+(i-1)*50,75,45,20]);
+    
+end %run all tanks

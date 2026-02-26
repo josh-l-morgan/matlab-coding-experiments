@@ -1,0 +1,18 @@
+
+fsize = 200;
+field = ones(fsize);
+[x y] = find(field);
+dists = sqrt((fsize/2-
+
+p = [1 1]
+pos = 1;
+
+for i = 1: 100
+pos = abs(pos-3)
+p(pos) = sum(p);
+
+p(2)/p(1)
+
+
+    
+end   

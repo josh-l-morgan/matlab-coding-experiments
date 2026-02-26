@@ -1,0 +1,15 @@
+function[]=PlayBW(varargin)
+if nargin>0
+    Movie=varargin(1)
+    if isstruct(varagin(1))
+        Movie=
+    end
+    
+    
+    for i=1:Msize
+        image(Movie(:,:,i)),pause(.001)
+    end
+
+else
+    'No movie provided'
+end

@@ -1,0 +1,10 @@
+%% Try out some movie functions
+
+if exist('.\temp\LastFile.mat')
+    load('.\temp\LastFile.mat')
+else
+   TargFile=uigetfile
+end
+
+Mov=aviread(TargFile);
+

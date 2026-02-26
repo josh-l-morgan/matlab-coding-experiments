@@ -1,0 +1,7 @@
+function[image]=threshold(image,threshold)
+
+[y,x]=size(image);
+for yy=1:y,for xx=1:x
+        if abs(image(yy,xx))>threshold,image(yy,xx)=0;
+        end
+    end,end

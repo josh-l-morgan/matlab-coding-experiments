@@ -1,0 +1,4 @@
+colormap colorcube
+dic=1:100;
+dic=39;
+image(dic)

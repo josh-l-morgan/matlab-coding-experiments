@@ -1,0 +1,19 @@
+
+colormap gray(2);
+fsize = 10;
+field = zeros(fsize);
+fAx = subplot(1,1,1);
+image(~field)
+
+for i = 1:10
+    
+    [pressed Ax] = getMyIn;
+    pressed = round(pressed);
+    pressed((pressed<1)|(pressed>fsize))=0;
+    pressed= pressed(p
+    
+    
+    
+end
+
+

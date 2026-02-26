@@ -1,0 +1,44 @@
+colormap colorcube
+
+fsize=20;
+num=10;
+
+%% Make colors
+R=round((1:num)'*(256/num));
+G=round((num:-1:1)'*(256/num));
+B=round(rand(num,1)*256);
+Col=[R G B];
+
+%% setup
+siz=[fsize fsize num];
+field=zeros(siz);
+merge=zeros(fsize,fsize,3);
+
+spos=fix(rand(num,2)*fsize)+1;
+field(sub2ind(siz,spos(:,1),spos(:,2),(1:num)'))=1;
+
+%% dilate
+SE=strel('disk',3,0);
+for i = 1 : num
+   plane=field(:,:,i);
+   plane=imdilate(plane,SE);
+   field(:,:,i)=plane;
+   for c = 1:3
+       Get=merge(:,:,1
+   end
+   image(merge*10000),pause(.01) 
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,11 @@
+function[image]=filter(g0,g1,L1,threshold)
+%if several surrounding pixeles similarly deviate from its median, 
+%then it passes
+
+[y,x]=size(image);
+for yy=2:y-1,for xx=2:x-1
+        if abs(image(yy,xx))>threshold,
+            for yyy=yy-1:yy+1,for xxx=xx-1:x+1
+                    if abs(g0(yyy,xxx)
+        end %if deviates
+    end,end

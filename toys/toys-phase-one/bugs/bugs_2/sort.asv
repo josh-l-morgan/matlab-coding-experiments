@@ -1,0 +1,16 @@
+function[value]=sort(dir,dis,species)
+
+if species=1
+    
+if dir~=2
+    if dis=44
+        dir=2
+    elseif dis=56
+        dir=1
+    end
+end
+end
+
+
+if species=2
+    

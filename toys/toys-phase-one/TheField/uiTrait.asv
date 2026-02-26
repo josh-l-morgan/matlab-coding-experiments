@@ -1,0 +1,614 @@
+function uiTrait
+
+RG = figure('Visible','off','Position',[10,10,600,520]);
+%Display = axes('Units','pixels','Position',[10,10,500,500]);
+
+x1 = 50; y1 = 400; x2 = 10; y2 = 40; xbs = 10; ybs = 10;
+att1 = 10; xnum = 1; ynum = 1;
+
+traits = zeros(13,8);  % 
+
+bodyParts = {'head       ';'thorax     ';'neck       ';'front leg  ';'mid leg    ';...
+'hind leg   ';'abdomen    ';'front wings';'hind wings ';'antenna    ';...
+'maxilla    ';'mandibles  ';'pedipalps  '};
+
+
+%morph1 = uicontrol('Style','text','Position', [10 y1 - 20,60,200],    'String',bodyParts)
+attString ='strength     length       armor         venom         col1          col2          pat       spine';
+morph2 = uicontrol('Style','text','Position', [x1 y1-30,400,20],...
+    'String',attString);
+
+
+startPos = [x1 + x2 * xnum, y1 - y2 * ynum-1, xbs,ybs;
+    x1 + x2 * xnum + xbs, y1 - y2 * ynum, xbs,ybs;
+    x1 + x2 * xnum + 2 * xbs, y1 - y2 * ynum, xbs * 2,ybs];
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 1 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos;
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{1});
+
+up1a = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1a_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1a_Callback});
+trait1a = uicontrol('Style','text','Position',butPos(3,:), 'String',num2str(trait(1,1));
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1b_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1b_Callback});
+trait1b = uicontrol('Style','text','Position',butPos(3,:), 'String',trait(1,2));
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1c_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1c_Callback});
+trait1c = uicontrol('Style','text','Position',butPos(3,:), 'String',trait(1,3));
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1d_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1d_Callback});
+trait(1d) = uicontrol('Style','text','Position',butPos(3,:), 'String',trait(1,4));
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1e_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1e_Callback});
+trait(1e) = uicontrol('Style','text','Position',butPos(3,:), 'String',trait(1,5));
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 2 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 20 0 0; 0 20 0 0; 0 20 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{2});
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 3 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 40 0 0; 0 40 0 0; 0 40 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{3});
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 4 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 60 0 0; 0 60 0 0; 0 60 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{4});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 5 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 80 0 0; 0 80 0 0; 0 80 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{5});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 6 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 100 0 0; 0 100 0 0; 0 100 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{6});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 7 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 120 0 0; 0 120 0 0; 0 120 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{7});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 8 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 140 0 0; 0 140 0 0; 0 140 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{8});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 9 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 160 0 0; 0 160 0 0; 0 160 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{9});
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 10 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 180 0 0; 0 180 0 0; 0 180 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{10});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 11 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 200 0 0; 0 200 0 0; 0 200 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{11});
+
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 12 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 220 0 0; 0 220 0 0; 0 220 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{12});
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%%%%%%%%%%%%%%%%%%%%%%%% row 13 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+butPos = startPos - [0 240 0 0; 0 240 0 0; 0 240 0 0];
+bodyPart = uicontrol('Style','text','Position',butPos(3,:) + [-80 0 50 0], 'String',bodyParts{13});
+
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+butPos = butPos + [ 50 0 0 0; 50 0 0 0;50 0 0 0];
+up1 = uicontrol('Style','pushbutton','Position',butPos(2,:), 'String','+','Callback',{@up1_Callback});
+dn1 = uicontrol('Style','pushbutton','Position',butPos(1,:), 'String','-','Callback',{@dn1_Callback});
+att1u = uicontrol('Style','text','Position',butPos(3,:), 'String',att1);
+
+%% Initialize the GUI.
+% Change units to normalized so componets resize automatcally.
+%set([GetFolder,ShowFile,Display,ON,OFF,BI,Other,Notes,...
+%    Save,AgeStr,TypeStr,Age,Type],'Units','normalized');
+
+
+%% Display Gui
+set(RG,'Name','Set Traits')
+%movegui(RG,'center')
+set(RG,'Visible','on') %make Gui visible
+
+%% Callbacks
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    function up1_Callback(source,eventdata)
+        att1 = att1+1;
+        set(att1u,'String',num2str(att1)), 
+    end
+    function dn1_Callback(source,eventdata)
+        att1 = att1-1;
+        set(att1u,'String',num2str(att1)), 
+    end
+
+end

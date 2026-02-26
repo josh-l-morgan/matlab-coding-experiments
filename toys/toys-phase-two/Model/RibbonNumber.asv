@@ -1,0 +1,22 @@
+
+
+for r = 1 : 10
+numRib = r * 30
+numPos = 100;
+
+HisAll = [0 0 0 0 0 0 0];
+for i = 1: 1000
+Dis = rand(numRib,1) *numPos;
+His = hist(Dis,.5:1:numPos - .5);
+His2 = hist(His,0:1:6);
+
+HisAll = HisAll + His2;
+end
+
+HisAll = HisAll/sum(HisAll);
+subplot(10,1,r)
+bar([0:6],HisAll), 
+XLim([-1,7]); YLim([0 1]);
+title(num2str(num
+pause(.01)
+end

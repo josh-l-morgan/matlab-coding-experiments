@@ -1,0 +1,24 @@
+%{
+T=[0 0 0 1 0 0 0;
+    0 0 1 2 1 0 0; 
+    0 1 2 3 2 1 0; 
+    1 2 3 4 3 2 1; 
+    0 1 2 3 2 1 0;
+    0 0 1 2 1 0 0;
+    0 0 0 10 0 0 0]
+
+a=sum(T)
+b=sum(T,2)
+c=a+b'
+%}
+
+
+X=[1:10]
+X=[X;X;X;X;X;X;X;X;X;X]
+Y=X'
+meanx=5*ones(10,10)
+meany=5*ones(10,10)
+Z=sqrt((X-meanx)^2 + (Y-meany)^2)
+clf
+mesh(Z)
+(X-meanx)^2
